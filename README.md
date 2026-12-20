@@ -494,5 +494,5 @@ version control due to their size and dataset access considerations.
    https://doi.org/10.3389/fninf.2020.597079
 
 
-Developed as part of the Medical Imaging Processing course (MEI005),
+Developed as part of the Biomedical Signals course (MEI004),
 academic year 2026–2027.
