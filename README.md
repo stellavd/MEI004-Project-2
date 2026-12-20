@@ -1,6 +1,6 @@
 # Characterisation and Suppression of Electromagnetic Interference in OPM-MEG
 
-Medical Imaging Processing — MEI005  
+Biomedical Signals — MEI004  
 Academic Year 2026–2027
 
 ## Overview
