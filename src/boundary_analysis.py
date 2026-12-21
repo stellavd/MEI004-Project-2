@@ -19,8 +19,7 @@ from src.spectrum_interpolation import (
 )
 
 
-# Use four seconds on either side of each boundary.
-# This gives us enough data for our usual Welch PSD settings.
+# Use four seconds on either side of each boundary, this gives enough data for usual Welch PSD settings.
 WINDOW_DURATION = 4.0
 
 # Compare boundaries with ordinary locations 10 seconds away.
@@ -43,8 +42,7 @@ def safe_ratio(numerator, denominator):
 
 
 def read_window(raw, channels, center, half_window):
-    # Read only the small section we need.
-    # There is no reason to load the entire recording into RAM.
+    # Read only the small section we need, no reason to load the entire recording into RAM.
     return raw.get_data(
         picks=channels,
         start=center - half_window,
@@ -76,8 +74,7 @@ def off_target_change(before, after, sfreq, targets):
         detrend="constant"
     )
 
-    # Exclude the intended correction bands.
-    # We want to see whether other frequencies were affected.
+    # Exclude the intended correction bands, we want to see whether other frequencies were affected.
     mask = (
         (freqs >= 3)
         & (freqs < sfreq / 2)
@@ -118,8 +115,7 @@ def measure_location(
 
     middle = half_window
 
-    # Measure the jump at the exact sample where two
-    # independently processed blocks meet.
+    # Measure the jump at the exact sample where two independently processed blocks meet.
     jump_before = np.abs(
         before[:, middle] - before[:, middle - 1]
     )
@@ -133,8 +129,7 @@ def measure_location(
         - correction[:, middle - 1]
     )
 
-    # Compare that jump with normal sample-to-sample changes
-    # within the same local window, excluding the central jump.
+    # Compare that jump with normal sample-to-sample changes within the same local window, excluding the central jump.
     normal_jumps = np.abs(
         np.diff(correction, axis=1)
     )
@@ -151,8 +146,7 @@ def measure_location(
         jump_correction, normal_jump_95
     )
 
-    # Compare amplitude changes immediately before and after
-    # the location, relative to the original HFC signal.
+    # Compare amplitude changes immediately before and after the location, relative to the original HFC signal.
     before_left = before[:, :middle]
     before_right = before[:, middle:]
 
@@ -222,8 +216,7 @@ def analyze_recording(recording):
     cleaned_path = folder / "zapline_plus_raw.fif"
 
     # Read the actual block duration from the processing log.
-    # This avoids using incorrect boundaries if we change
-    # the block duration in a future experiment.
+    # This avoids using incorrect boundaries if we change the block duration in a future experiment.
     with open(
         folder / "processing_log.json",
         encoding="utf-8"
@@ -248,8 +241,7 @@ def analyze_recording(recording):
     tables = []
 
     try:
-        # Both recordings must represent exactly the same samples.
-        # Otherwise a boundary comparison would be meaningless.
+        # Both recordings must represent exactly the same samples, otherwise a boundary comparison would be meaningless.
         if (
             raw.n_times != cleaned.n_times
             or raw.info["sfreq"] != cleaned.info["sfreq"]
@@ -283,8 +275,7 @@ def analyze_recording(recording):
 
         for boundary in boundaries:
 
-            # Skip boundaries too close to the recording ends
-            # because we cannot extract a complete window.
+            # Skip boundaries too close to the recording ends because we cannot extract a complete window.
             if (
                 boundary - half_window < 0
                 or boundary + half_window > raw.n_times
@@ -398,8 +389,7 @@ def summarize_boundaries(results):
 
 
 def plot_summary(summary):
-    # Points above the diagonal indicate that the metric
-    # was larger at the boundary than at its controls.
+    # Points above the diagonal indicate that the metric was larger at the boundary than at its controls.
     metrics = [
         (
             "correction_jump_ratio",
@@ -469,8 +459,7 @@ def plot_summary(summary):
 
 
 def plot_worst_boundary(results):
-    # Inspect the channel with the largest correction jump
-    # relative to its ordinary local sample differences.
+    # Inspect the channel with the largest correction jump relative to its ordinary local sample differences.
     boundaries = results[
         results["location_type"] == "boundary"
     ]
@@ -578,8 +567,7 @@ def plot_worst_boundary(results):
             dpi=200
         )
 
-        # A closer view can reveal a sudden one-sample jump
-        # that might not be visible in the two-second plot.
+        # A closer view can reveal a sudden one-sample jump that might not be visible in the two-second plot.
         for ax in axes:
             ax.set_xlim(-0.02, 0.02)
 
@@ -681,8 +669,7 @@ def main():
         print(f"  Boundary median: {boundary:.4f}")
         print(f"  Control median:  {control:.4f}")
 
-    # This is a descriptive diagnostic, not an automatic
-    # statistical proof that the boundaries are artefact-free.
+    # This is a descriptive diagnostic, not an automatic statistical proof that the boundaries are artefact-free.
     print(f"\nResults saved in: {OUTPUT_DIR}")
 
 
