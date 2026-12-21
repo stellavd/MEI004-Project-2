@@ -69,8 +69,7 @@ def run_preprocessing():
     all_measurements = []
     all_harmonics = []
 
-    # Save our software versions and processing parameters
-    # so someone else can reproduce the same analysis.
+    # Save our software versions and processing parameters so someone else can reproduce the same analysis.
     log = {
         "python": sys.version,
         "platform": platform.platform(),
@@ -113,8 +112,7 @@ def run_preprocessing():
         output_dir = RESULTS_DIR / name
         output_dir.mkdir(parents=True, exist_ok=True)
 
-        # Load the original empty-room recording and identify
-        # unusual channels before applying spatial correction.
+        # Load the original empty-room recording and identify unusual channels before applying spatial correction.
         raw = load_recording(path)
         raw = run_qc(raw)
 
@@ -130,9 +128,7 @@ def run_preprocessing():
             output_dir / "bad_channel_qc.png"
         )
 
-        # Apply HFC using the approach from the MNE OPM tutorial.
-        # We calculate the PSD before and after to see what
-        # interference was removed by the spatial correction.
+        # Apply HFC using the approach from the MNE OPM tutorial. We calculate the PSD before and after to see what interference was removed by the spatial correction.
         print("Applying HFC")
 
         psd_before = compute_psd(raw)
@@ -143,8 +139,7 @@ def run_preprocessing():
         if psd_before.ch_names != psd_after.ch_names:
             raise ValueError("PSD channel mismatch after HFC.")
 
-        # The remaining interference after HFC is what we want
-        # to investigate and remove using the four methods.
+        # The remaining interference after HFC is what we want to investigate and remove using the four methods.
         print("Analyzing residual noise")
 
         peaks, measurements, times, freqs, spectra = (
@@ -160,8 +155,7 @@ def run_preprocessing():
         all_measurements.append(measurements)
         all_harmonics.append(harmonics)
 
-        # All recordings are analysed numerically, but we only
-        # need detailed figures from a representative recording.
+        # All recordings are analysed numerically, but we only need detailed figures from a representative recording.
         if REPRESENTATIVE_SUBJECT in name:
 
             plot_timeseries(
@@ -194,8 +188,7 @@ def run_preprocessing():
                 output_dir / "channel_distribution.png"
             )
 
-        # Save the common baseline for the denoising methods.
-        # This avoids repeating HFC every time we test a method.
+        # Save the common baseline for the denoising methods, this avoids repeating HFC every time we test a method.
         raw_hfc.save(
             output_dir / "hfc_raw.fif",
             overwrite=True
@@ -218,8 +211,7 @@ def run_preprocessing():
             "width_hz"
         ]].head(10).to_string(index=False))
 
-        # The assignment specifically asks us to investigate
-        # whether interference is present around 27 and 73 Hz.
+        # The assignment specifically asks to investigate whether interference is present around 27 and 73 Hz.
         candidates = measurements[
             (measurements["level"] == "group")
             & (measurements["name"] == "All")
@@ -249,8 +241,7 @@ def run_preprocessing():
 
         print(f"\nCompleted: {name}")
 
-    # Combine the recordings into shared result tables instead
-    # of creating hundreds of separate CSV files.
+    # Combine the recordings into shared result tables instead of creating hundreds of separate CSV files.
     inventory = pd.DataFrame(inventory)
     channels = pd.concat(all_channels, ignore_index=True)
     peaks = pd.concat(all_peaks, ignore_index=True)
@@ -278,8 +269,7 @@ def run_preprocessing():
             index=False
         )
 
-    # Summarise how often peaks occur and how stable they
-    # are across all recordings.
+    # Summarise how often peaks occur and how stable they are across all recordings.
     summary = summarize_results(measurements)
 
     summary.to_csv(
@@ -287,8 +277,7 @@ def run_preprocessing():
         index=False
     )
 
-    # Examine the distribution of interference across X, Y
-    # and Z channels within each recording.
+    # Examine the distribution of interference across X, Y and Z channels within each recording.
     channel_summary = measurements[
         measurements["level"] == "channel"
     ].groupby([
@@ -327,9 +316,7 @@ def run_preprocessing():
 # OBJECTIVES 2 AND 3: DENOISING AND EVALUATION
 # ============================================================
 
-# Each method has its own script and main() function.
-# We import modules only when needed, so running preprocessing
-# does not require loading all denoising libraries.
+# Each method has its own script and main() function, we import modules only when needed, so running preprocessing does not require loading all denoising libraries.
 MODULES = {
     "interpolation": "src.spectrum_interpolation",
     "zapline": "src.zapline",
@@ -342,8 +329,7 @@ MODULES = {
 }
 
 
-# The order matters: all four methods start from HFC,
-# except the combined method, which also needs ZapLine.
+# The order matters: all four methods start from HFC, except the combined method, which also needs ZapLine.
 PIPELINE_ORDER = [
     "preprocessing",
     "interpolation",
@@ -371,8 +357,7 @@ def run_stage(stage):
 
     else:
 
-        # All later stages depend on the HFC baseline and
-        # recording inventory produced during preprocessing.
+        # All later stages depend on the HFC baseline and recording inventory produced during preprocessing.
         inventory_path = (
             RESULTS_DIR / "recording_inventory.csv"
         )
@@ -429,8 +414,7 @@ def main():
 
     args = parser.parse_args()
 
-    # With no arguments, show instructions rather than
-    # accidentally launching several hours of processing.
+    # With no arguments, show instructions rather than accidentally launching several hours of processing.
     if args.stage is None and args.method is None:
 
         parser.print_help()
@@ -454,12 +438,10 @@ def main():
             "zapline_cleanline"
         ]
 
-    # Reproduce the complete project, including all
-    # supplementary experiments, from the original dataset.
+    # Reproduce the complete project, including all supplementary experiments, from the original dataset.
     elif args.stage == "all":
 
-        # Do not silently mix existing denoising results with
-        # newly generated preprocessing results.
+        # Do not silently mix existing denoising results with newly generated preprocessing results.
         if RESULTS_DIR.exists() and any(RESULTS_DIR.iterdir()):
 
             parser.error(
